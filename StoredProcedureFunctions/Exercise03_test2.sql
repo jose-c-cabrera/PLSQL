@@ -1,0 +1,34 @@
+SET SERVEROUTPUT ON
+SET VERIFY OFF
+
+DECLARE
+    V_EMPID EMPLOYEE.EMPLOYEE_ID%TYPE;
+    V_LAST_NAME EMPLOYEE.LAST_NAME%TYPE;
+    V_SALARY EMPLOYEE.SALARY%TYPE;
+    V_MLASTNAME EMPLOYEE.LAST_NAME%TYPE;
+
+    CURSOR C_EMPLOYEESMAN IS
+        SELECT EMPLOYEE_ID, LAST_NAME, SALARY
+        FROM EMPLOYEE;
+
+BEGIN
+    OPEN C_EMPLOYEESMAN;
+
+    DBMS_OUTPUT.PUT_LINE('=================================================================');
+    DBMS_OUTPUT.PUT_LINE('EMPLOYEE ID   |    LAST NAME   |  SALARY     |    MANAGER LAST NAME ');
+    DBMS_OUTPUT.PUT_LINE('=================================================================');
+
+    LOOP
+        FETCH C_EMPLOYEESMAN INTO V_EMPID, V_LAST_NAME, V_SALARY;
+        EXIT WHEN C_EMPLOYEESMAN%NOTFOUND;
+        V_MLASTNAME := GET_MANAGER_NAME(V_EMPID);
+        IF V_MLASTNAME IS NULL THEN 
+        V_MLASTNAME:='NO MANAGER';
+        END IF;
+        DBMS_OUTPUT.PUT_LINE(RPAD(V_EMPID, 14) ||
+                             RPAD(V_LAST_NAME, 18) ||
+                             RPAD(V_SALARY, 14) ||
+                             V_MLASTNAME);
+    END LOOP;
+    CLOSE C_EMPLOYEESMAN;
+END;

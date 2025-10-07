@@ -1,0 +1,52 @@
+SET SERVEROUTPUT ON
+SET VERIFY OFF
+CREATE OR REPLACE PROCEDURE EmpSalesRepre(P_EMPID IN EMPLOYEE.EMPLOYEE_ID%TYPE,
+                                          P_FLAG OUT VARCHAR2)
+IS 
+V_EMP_EXIST VARCHAR2(2);
+V_EMP_ID EMPLOYEE.EMPLOYEE_ID%TYPE;
+V_CUST_ID CUSTOMER.CUSTOMER_ID%TYPE;
+V_NAME CUSTOMER.NAME%TYPE;
+V_STATE CUSTOMER.STATE%TYPE;
+V_CITY CUSTOMER.CITY%TYPE;
+V_LAST_NAME EMPLOYEE.LAST_NAME%TYPE;
+
+CURSOR C_EMP_SALES IS
+            SELECT CUSTOMER_ID, NAME, STATE, CITY, LAST_NAME
+            FROM EMPLOYEE E
+            JOIN CUSTOMER c 
+            on E.EMPLOYEE_ID = C.salesperson_id
+            where EMPLOYEE_ID=P_EMPID;
+BEGIN 
+    V_EMP_EXIST:='-1';
+     SELECT EMPLOYEE_ID INTO V_EMP_ID 
+     FROM EMPLOYEE
+     WHERE EMPLOYEE_ID = P_EMPID;
+     V_EMP_EXIST:='0';
+
+      SELECT EMPLOYEE_ID INTO V_EMP_ID
+      FROM EMPLOYEE
+      WHERE EMPLOYEE_ID IN (SELECT salesperson_id FROM CUSTOMER)
+        AND EMPLOYEE_ID= P_EMPID;
+    OPEN C_EMP_SALES;
+    DBMS_OUTPUT.PUT_LINE('========================================');
+    DBMS_OUTPUT.PUT_LINE('========================================');
+    LOOP
+        FETCH C_EMP_SALES INTO V_CUST_ID,V_NAME, V_STATE, V_CITY,V_LAST_NAME;
+        EXIT WHEN C_EMP_SALES%NOTFOUND;
+        DBMS_OUTPUT.PUT_LINE(RPAD(V_CUST_ID,10,' ')
+                            || RPAD(V_NAME,20,' ')
+                            ||RPAD(V_STATE,10,' ')
+                            ||RPAD(V_CITY,20,' ')
+                            ||V_LAST_NAME);
+        FETCH C_EMP_SALES INTO V_CUST_ID,V_NAME, V_STATE, V_CITY,V_LAST_NAME;
+        END LOOP;
+        P_FLAG:='0';
+EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+        IF V_EMP_EXIST='-1' THEN  
+        P_FLAG:='-1';
+        ELSE P_FLAG:='1';
+        END IF;
+
+END;
